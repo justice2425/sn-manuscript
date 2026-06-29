@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Manuscript</title>
+<style>
+  :root {
+    --bg:var(--sn-stylekit-background-color,#ffffff); --fg:var(--sn-stylekit-foreground-color,#1f2328);
+    --panel:var(--sn-stylekit-contrast-background-color,#f4f6f8); --panel-2:var(--sn-stylekit-secondary-background-color,#ffffff);
+    --border:var(--sn-stylekit-border-color,#d8dce0); --muted:var(--sn-stylekit-passive-color-1,#6b7177); --muted-2:var(--sn-stylekit-passive-color-2,#9aa0a6);
+    --accent:var(--sn-stylekit-info-color,#2f6fed); --accent-fg:var(--sn-stylekit-info-contrast-color,#fff);
+    --danger:var(--sn-stylekit-danger-color,#e5484d); --success:var(--sn-stylekit-success-color,#30a46c); --warning:var(--sn-stylekit-warning-color,#c47900);
+    --shadow:0 6px 24px rgba(0,0,0,.18);
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+  #app { display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+  button,input,select,textarea { font-family:inherit; font-size:inherit; color:var(--fg); }
+  button { background:transparent; border:1px solid transparent; border-radius:6px; padding:5px 10px; cursor:pointer; line-height:1.2; }
+  button:hover { background:var(--panel-2); }
+  button.primary { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
+  button.ghost { border-color:var(--border); }
+  button.danger { color:var(--danger); }
+  input[type=text],input[type=number],input[type=date],select,textarea { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:6px 8px; outline:none; width:100%; }
+  input:focus,textarea:focus,select:focus { border-color:var(--accent); }
+  textarea { resize:vertical; }
+  .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; border-bottom:1px solid var(--border); background:var(--panel); }
+  .toolbar .grow { flex:1 1 auto; }
+  .seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .seg button { border-radius:0; border:none; padding:5px 12px; }
+  .seg button.active { background:var(--accent); color:var(--accent-fg); }
+  .meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:6px 12px; border-bottom:1px solid var(--border); font-size:13px; }
+  .meta input[type=text] { width:auto; min-width:160px; flex:1; }
+  .meta input[type=number] { width:90px; } .meta .small { color:var(--muted); }
+  .surface { flex:1 1 auto; overflow:auto; padding:14px; }
+
+  .chap { border:1px solid var(--border); border-radius:10px; margin-bottom:12px; background:var(--panel); }
+  .chap-head { display:flex; align-items:center; gap:8px; padding:8px 10px; flex-wrap:wrap; }
+  .chap-head .ctitle { font-weight:600; flex:1 1 auto; cursor:text; min-width:120px; }
+  .chap-head .num { color:var(--muted); font-size:12px; }
+  .sec { display:flex; align-items:center; gap:8px; padding:7px 12px; border-top:1px solid var(--border); cursor:pointer; }
+  .sec:hover { background:var(--panel-2); }
+  .stat-dot { width:10px; height:10px; border-radius:50%; flex:0 0 auto; }
+  .sec .stitle { flex:1 1 auto; }
+  .bar { width:120px; height:6px; border-radius:999px; background:var(--panel-2); overflow:hidden; flex:0 0 auto; }
+  .bar > span { display:block; height:100%; background:var(--accent); }
+  .wc { font-size:12px; color:var(--muted); min-width:88px; text-align:right; }
+  .addrow { padding:7px 12px; border-top:1px solid var(--border); }
+  .iconbtn { padding:3px 6px; color:var(--muted); } .iconbtn:hover { color:var(--fg); }
+
+  .board { display:flex; gap:12px; align-items:flex-start; overflow-x:auto; }
+  .bcol { background:var(--panel); border:1px solid var(--border); border-radius:10px; min-width:200px; width:200px; }
+  .bcol h4 { margin:0; padding:8px 10px; font-size:13px; border-bottom:1px solid var(--border); }
+  .bcol .bbody { padding:8px; display:flex; flex-direction:column; gap:6px; }
+  .bcard { background:var(--panel-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:6px; padding:6px 8px; cursor:pointer; font-size:13px; }
+  .bcard .small { color:var(--muted); }
+
+  .dash-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+  .dcard { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .dcard .n { font-size:22px; font-weight:700; } .dcard .l { font-size:12px; color:var(--muted); }
+  .barrow { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:13px; }
+  .barrow .lbl { width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .barrow .bar { flex:1; width:auto; }
+  .spark { display:flex; align-items:flex-end; gap:2px; height:36px; margin-top:6px; }
+  .spark span { flex:1; background:var(--accent); border-radius:2px 2px 0 0; min-height:2px; }
+
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:flex-start; justify-content:center; z-index:50; overflow:auto; padding:24px 12px; }
+  .overlay.open { display:flex; }
+  .ed { background:var(--bg); border:1px solid var(--border); border-radius:12px; width:100%; max-width:760px; box-shadow:var(--shadow); display:flex; flex-direction:column; max-height:calc(100vh - 48px); }
+  .ed-head { display:flex; gap:8px; align-items:center; padding:10px 12px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .ed-head input.title { flex:1; min-width:160px; font-size:16px; border:none; background:transparent; }
+  .ed-body { padding:12px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+  .ed-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .ed-row label { font-size:12px; color:var(--muted); }
+  .ed textarea.draft { min-height:300px; line-height:1.6; font-size:15px; }
+  .ed.focus .ed-meta, .ed.focus .ed-head .em-hide { display:none; }
+  .ed.focus textarea.draft { min-height:60vh; }
+  .ed-foot { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-top:1px solid var(--border); gap:8px; flex-wrap:wrap; }
+  .snap { display:flex; align-items:center; gap:8px; font-size:12px; padding:4px 0; border-top:1px solid var(--border); }
+  .small { font-size:12px; color:var(--muted); }
+  .empty { color:var(--muted); text-align:center; padding:40px 12px; }
+  .md-preview { border:1px solid var(--border); border-radius:6px; padding:10px 12px; background:var(--panel); }
+  .md-preview h1,.md-preview h2,.md-preview h3 { margin:.4em 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="toolbar">
+    <div class="seg" id="viewSeg">
+      <button data-view="outline">Outline</button>
+      <button data-view="board">Board</button>
+      <button data-view="dashboard">Dashboard</button>
+      <button data-view="compile">Compile</button>
+    </div>
+    <span class="grow"></span>
+    <button class="ghost" id="undoBtn" title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
+  </div>
+  <div class="meta">
+    <input id="m_title" type="text" placeholder="Book title" />
+    <span class="small">Target</span><input id="m_target" type="number" min="0" step="1000" placeholder="80000" />
+    <span class="small">words by</span><input id="m_deadline" type="date" style="width:150px" />
+    <span class="small" id="m_summary"></span>
+  </div>
+  <div class="surface" id="surface"></div>
+</div>
+
+<!-- Section editor / drafting pane -->
+<div class="overlay" id="overlay">
+  <div class="ed" id="ed">
+    <div class="ed-head">
+      <input class="title" id="e_title" type="text" placeholder="Section title" />
+      <button class="ghost em-hide" id="e_focus" title="Focus mode">⤢ Focus</button>
+      <button class="iconbtn" id="e_close" title="Close">✕</button>
+    </div>
+    <div class="ed-body">
+      <div class="ed-row ed-meta">
+        <div><label>Status</label><br/><select id="e_status"></select></div>
+        <div><label>Chapter</label><br/><select id="e_chapter"></select></div>
+        <div><label>Target words</label><br/><input id="e_target" type="number" min="0" step="100" style="width:110px" /></div>
+        <div><label>Word count override</label><br/><input id="e_words" type="number" min="0" placeholder="auto" style="width:110px" title="Set if you draft this section elsewhere" /></div>
+      </div>
+      <div class="ed-meta"><label class="small">Synopsis</label><textarea id="e_synopsis" rows="2" placeholder="One-line summary of this section…"></textarea></div>
+      <div>
+        <label class="small">Draft <span id="e_count" class="small"></span> · <span id="e_prevToggle" class="small" style="cursor:pointer;color:var(--accent)">preview</span></label>
+        <textarea class="draft" id="e_body" placeholder="Write here… (Markdown supported). This is your distraction-free drafting space."></textarea>
+        <div id="e_preview" class="md-preview" style="display:none;"></div>
+      </div>
+      <div id="e_snaps"></div>
+    </div>
+    <div class="ed-foot">
+      <span style="display:flex; gap:8px;">
+        <button class="danger" id="e_delete">Delete section</button>
+        <button class="ghost" id="e_snap">Save snapshot</button>
+      </span>
+      <button class="primary" id="e_save">Save &amp; Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* PART 1 — Standard Notes component bridge (vanilla port) */
+const SNBridge = (function () {
+  const A = { Stream:'stream-context-item', Save:'save-items', Reg:'component-registered', Themes:'themes', ThemesOk:'themes-activated' };
+  let sessionKey=null, environment=null, lastItem=null; const sent=[], queue=[]; let onNote=null, saveTimer=null, saveDelay=300, standalone=false, activeThemes=[];
+  function uuid(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);}); }
+  function isMobile(){ return environment==='mobile'; }
+  function post(action,data,cb){ if(!sessionKey){ queue.push({action,data,cb}); return; } const m={action,data,messageId:uuid(),sessionKey,api:'component'}; const s=JSON.parse(JSON.stringify(m)); s.cb=cb; sent.push(s); window.parent.postMessage(isMobile()?JSON.stringify(m):m,'*'); }
+  function handle(p){ if(!p||!p.action) return;
+    if(p.action===A.Reg){ sessionKey=p.sessionKey; const d=p.data||{}; environment=d.environment; const q=queue.splice(0,queue.length); q.forEach(x=>post(x.action,x.data,x.cb)); themes(d.activeThemeUrls||[]); post(A.ThemesOk,{}); post(A.Stream,{},onStreamed); return; }
+    if(p.action===A.Themes){ themes((p.data&&p.data.themes)||[]); return; }
+    if(!p.original) return; const o=sent.find(x=>x.messageId===p.original.messageId); if(o&&o.cb) o.cb(p.data); }
+  function onStreamed(d){ const it=d&&d.item; if(!it) return; lastItem=it; if(it.isMetadataUpdate) return; if(onNote) onNote(text()); }
+  function text(){ return (lastItem&&lastItem.content&&lastItem.content.text)||''; }
+  function save(t,prev){ if(standalone) return; if(!lastItem) return; lastItem.content.text=t; if(typeof prev==='string') lastItem.content.preview_plain=prev; if(saveTimer) clearTimeout(saveTimer); saveTimer=setTimeout(flush,saveDelay); }
+  function flush(){ if(!lastItem) return; const c=Object.assign({},lastItem); c.children=null; c.parent=null; post(A.Save,{items:[c]}); }
+  function themes(urls){ if(activeThemes.sort().toString()===urls.slice().sort().toString()) return; Array.from(document.getElementsByClassName('sn-theme')).forEach(e=>e.remove()); urls.forEach(u=>{ if(!u) return; const l=document.createElement('link'); l.className='sn-theme'; l.rel='stylesheet'; l.href=u; document.head.appendChild(l); }); activeThemes=urls; }
+  function listen(){ const f=(ev)=>{ let d=ev.data; if(typeof d==='string'){ try{d=JSON.parse(d);}catch(e){return;} } handle(d); }; window.addEventListener('message',f,false); document.addEventListener('message',f,false); }
+  return { init(o){ o=o||{}; onNote=o.onNote||null; listen(); setTimeout(()=>{ if(!sessionKey){ standalone=true; if(o.onStandalone) o.onStandalone(); } },600); }, save, flushNow:flush };
+})();
+
+/* PART 2 — Manuscript app */
+const App = (function () {
+  const STATUSES = [ {k:'idea',l:'Idea',c:'#9aa0a6'}, {k:'outline',l:'Outline',c:'#0aa5b8'}, {k:'drafting',l:'Drafting',c:'#f5a623'}, {k:'revising',l:'Revising',c:'#8e4ec6'}, {k:'done',l:'Done',c:'#30a46c'} ];
+  let data=null, dirty=false, standalone=false; const undoStack=[]; let lastSer=null;
+  let editing=null; // {chId, secId}
+
+  function id(){ return (window.crypto&&crypto.randomUUID)?crypto.randomUUID().slice(0,8):Math.random().toString(36).slice(2,10); }
+  function todayStr(){ const d=new Date(); d.setHours(0,0,0,0); const z=new Date(d.getTime()-d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); }
+  function addDays(iso,n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); const z=new Date(d.getTime()-d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function countWords(t){ t=(t||'').trim(); if(!t) return 0; return (t.match(/[^\s]+/g)||[]).length; }
+  function statusOf(k){ return STATUSES.find(s=>s.k===k)||STATUSES[0]; }
+
+  function defaultData(){
+    const sec=(title)=>({ id:id(), title, status:'idea', synopsis:'', body:'', wordsManual:null, target:0, snapshots:[], createdAt:new Date().toISOString() });
+    return { schema:1, meta:{ title:'Untitled book', target:80000, deadline:'' },
+      chapters:[ { id:id(), title:'Chapter 1', status:'idea', sections:[ sec('Opening') ] } ],
+      progress:{}, ui:{ view:'outline' } };
+  }
+  function load(text){
+    let p=null; if(text&&text.trim()){ try{p=JSON.parse(text);}catch(e){p=null;} }
+    data = (p&&Array.isArray(p.chapters)) ? migrate(p) : defaultData();
+    if(standalone){ try{ const s=localStorage.getItem('sn-manuscript'); if(s) data=migrate(JSON.parse(s)); }catch(e){} }
+    lastSer=JSON.stringify(data); undoStack.length=0; render();
+  }
+  function migrate(d){ d.meta=d.meta||{title:'Untitled book',target:80000,deadline:''}; d.chapters=d.chapters||[]; d.progress=d.progress||{}; d.ui=d.ui||{view:'outline'};
+    d.chapters.forEach(c=>{ c.sections=c.sections||[]; if(!c.status) c.status='idea'; c.sections.forEach(s=>{ if(typeof s.wordsManual==='undefined') s.wordsManual=null; s.snapshots=s.snapshots||[]; if(typeof s.target==='undefined') s.target=0; if(typeof s.body!=='string') s.body=''; }); }); return d; }
+  function saveOut(){ const t=JSON.stringify(data); lastSer=t; if(standalone){ try{localStorage.setItem('sn-manuscript',t);}catch(e){} return; } SNBridge.save(t, preview()); }
+  function persist(){ dirty=true; data.progress=data.progress||{}; data.progress[todayStr()]=totalWords();
+    if(lastSer!==null){ const cur=JSON.stringify(data); if(cur!==lastSer){ undoStack.push(lastSer); if(undoStack.length>50) undoStack.shift(); } } saveOut(); }
+  function undo(){ if(!undoStack.length) return; data=migrate(JSON.parse(undoStack.pop())); saveOut(); render(); }
+  function preview(){ return data.meta.title+' · '+totalWords().toLocaleString()+' / '+(data.meta.target||0).toLocaleString()+' words'; }
+
+  /* ---- word math ---- */
+  function secWords(s){ return (s.wordsManual!=null && s.wordsManual!=='') ? (parseInt(s.wordsManual,10)||0) : countWords(s.body); }
+  function chapWords(c){ return (c.sections||[]).reduce((a,s)=>a+secWords(s),0); }
+  function totalWords(){ return (data.chapters||[]).reduce((a,c)=>a+chapWords(c),0); }
+  function chapTarget(c){ const sum=(c.sections||[]).reduce((a,s)=>a+(s.target||0),0); return sum; }
+  function pace(){ const prog=data.progress||{}; const days=Object.keys(prog).sort(); if(days.length<2) return 0;
+    const today=todayStr(); const cur=(prog[today]!=null)?prog[today]:totalWords();
+    const start=addDays(today,-14); const within=days.filter(d=>d>=start);
+    const ref = (within.length>=2)?within[0]:days[0]; const refTotal=prog[ref]||0;
+    const span=Math.max(1,(new Date(today+'T00:00:00')-new Date(ref+'T00:00:00'))/86400000);
+    return Math.max(0,(cur-refTotal)/span); }
+  function projectedFinish(){ const cur=totalWords(); const tgt=data.meta.target||0; if(tgt<=0||cur>=tgt) return null; const p=pace(); if(p<=0) return null; const days=Math.ceil((tgt-cur)/p); return { date:addDays(todayStr(),days), days, perDay:Math.round(p) }; }
+
+  /* ---- rendering ---- */
+  const $=s=>document.querySelector(s);
+  const el=(t,c,h)=>{ const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
+  function render(){
+    if(!data) return;
+    document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('active', b.dataset.view===data.ui.view));
+    const ub=$('#undoBtn'); if(ub){ ub.disabled=!undoStack.length; ub.style.opacity=undoStack.length?'1':'.4'; }
+    $('#m_title').value=data.meta.title||''; $('#m_target').value=data.meta.target||''; $('#m_deadline').value=data.meta.deadline||'';
+    const cur=totalWords(), tgt=data.meta.target||0; const pct=tgt?Math.round(cur/tgt*100):0;
+    $('#m_summary').textContent = cur.toLocaleString()+' / '+(tgt||'—').toLocaleString()+' words ('+pct+'%)';
+    const s=$('#surface'); s.innerHTML='';
+    if(data.ui.view==='board') s.appendChild(renderBoard());
+    else if(data.ui.view==='dashboard') s.appendChild(renderDashboard());
+    else if(data.ui.view==='compile') s.appendChild(renderCompile());
+    else s.appendChild(renderOutline());
+  }
+
+  function statusSelect(value, onChange){ const sel=el('select'); sel.style.width='auto'; STATUSES.forEach(st=>{ const o=el('option'); o.value=st.k; o.textContent=st.l; sel.appendChild(o); }); sel.value=value||'idea'; sel.onchange=()=>onChange(sel.value); return sel; }
+
+  function renderOutline(){
+    const wrap=el('div'); wrap.style.maxWidth='820px'; wrap.style.margin='0 auto';
+    data.chapters.forEach((c,ci)=>{
+      const box=el('div','chap'); const head=el('div','chap-head');
+      const t=el('div','ctitle'); t.textContent=c.title; t.title='Click to rename';
+      t.onclick=()=>{ renameChapter(c,t); };
+      const sw=statusSelect(c.status,(v)=>{ c.status=v; persist(); }); sw.title='Chapter status';
+      const num=el('span','num', chapWords(c).toLocaleString()+' w'+(chapTarget(c)?(' / '+chapTarget(c).toLocaleString()):''));
+      const up=el('button','iconbtn','↑'); up.disabled=ci===0; if(ci===0)up.style.opacity='.3'; up.onclick=()=>moveChapter(ci,-1);
+      const dn=el('button','iconbtn','↓'); dn.disabled=ci===data.chapters.length-1; if(dn.disabled)dn.style.opacity='.3'; dn.onclick=()=>moveChapter(ci,1);
+      const del=el('button','iconbtn','✕'); del.title='Delete chapter'; del.onclick=()=>{ uiConfirm('Delete chapter "'+c.title+'" and its '+(c.sections?c.sections.length:0)+' section(s)?', ()=>{ data.chapters=data.chapters.filter(x=>x.id!==c.id); persist(); render(); }); };
+      head.appendChild(t); head.appendChild(num); head.appendChild(sw); head.appendChild(up); head.appendChild(dn); head.appendChild(del);
+      box.appendChild(head);
+      (c.sections||[]).forEach((sec,si)=>{
+        const row=el('div','sec'); const st=statusOf(sec.status);
+        const dot=el('span','stat-dot'); dot.style.background=st.c;
+        const title=el('div','stitle'); title.textContent=sec.title||'(untitled)';
+        const w=secWords(sec); const tg=sec.target||0; const pc=tg?Math.min(100,Math.round(w/tg*100)):0;
+        const bar=el('div','bar','<span style="width:'+pc+'%"></span>'); if(!tg) bar.style.visibility='hidden';
+        const wc=el('div','wc', w.toLocaleString()+(tg?(' / '+tg.toLocaleString()):' w'));
+        row.appendChild(dot); row.appendChild(title); row.appendChild(bar); row.appendChild(wc);
+        row.onclick=()=>openEditor(c.id, sec.id);
+        box.appendChild(row);
+      });
+      const add=el('div','addrow'); const ab=el('button','ghost','+ Section'); ab.onclick=()=>{ const ns={ id:id(), title:'New section', status:'idea', synopsis:'', body:'', wordsManual:null, target:0, snapshots:[], createdAt:new Date().toISOString() }; c.sections.push(ns); persist(); openEditor(c.id, ns.id); }; add.appendChild(ab); box.appendChild(add);
+      wrap.appendChild(box);
+    });
+    const addc=el('button','ghost','+ Chapter'); addc.onclick=()=>{ data.chapters.push({ id:id(), title:'Chapter '+(data.chapters.length+1), status:'idea', sections:[] }); persist(); render(); }; wrap.appendChild(addc);
+    return wrap;
+  }
+  function renameChapter(c, node){ const inp=el('input'); inp.type='text'; inp.value=c.title; inp.style.flex='1'; node.replaceWith(inp); inp.focus(); inp.select(); let done=false; const commit=()=>{ if(done)return; done=true; const v=inp.value.trim(); if(v) c.title=v; persist(); render(); }; inp.onblur=commit; inp.onkeydown=(e)=>{ if(e.key==='Enter'){e.preventDefault();commit();} else if(e.key==='Escape'){done=true;render();} }; }
+  function moveChapter(i,d){ const j=i+d; if(j<0||j>=data.chapters.length) return; const a=data.chapters; const t=a[i]; a[i]=a[j]; a[j]=t; persist(); render(); }
+
+  function renderBoard(){
+    const board=el('div','board');
+    STATUSES.forEach(st=>{
+      const col=el('div','bcol'); col.appendChild(el('h4', null, '<span style="color:'+st.c+'">●</span> '+st.l));
+      const body=el('div','bbody');
+      data.chapters.forEach(c=>(c.sections||[]).forEach(sec=>{ if((sec.status||'idea')!==st.k) return;
+        const card=el('div','bcard'); card.style.borderLeftColor=st.c;
+        card.innerHTML='<div>'+esc(sec.title||'(untitled)')+'</div><div class="small">'+esc(c.title)+' · '+secWords(sec).toLocaleString()+' w</div>';
+        card.onclick=()=>openEditor(c.id, sec.id); body.appendChild(card);
+      }));
+      if(!body.children.length) body.appendChild(el('div','small','—'));
+      col.appendChild(body); board.appendChild(col);
+    });
+    return board;
+  }
+
+  function renderDashboard(){
+    const wrap=el('div'); const cur=totalWords(), tgt=data.meta.target||0; const pct=tgt?Math.round(cur/tgt*100):0;
+    const grid=el('div','dash-grid');
+    const card=(n,l)=>{ const d=el('div','dcard'); d.appendChild(el('div','n',n)); d.appendChild(el('div','l',l)); return d; };
+    grid.appendChild(card(cur.toLocaleString(),'Words written'));
+    grid.appendChild(card((tgt||'—').toLocaleString(),'Target'));
+    grid.appendChild(card(pct+'%','Complete'));
+    const secCount=data.chapters.reduce((a,c)=>a+(c.sections?c.sections.length:0),0);
+    const doneCount=data.chapters.reduce((a,c)=>a+(c.sections||[]).filter(s=>s.status==='done').length,0);
+    grid.appendChild(card(doneCount+' / '+secCount,'Sections done'));
+    const proj=projectedFinish();
+    grid.appendChild(card(proj?(proj.perDay.toLocaleString()):'—','Words/day (recent)'));
+    wrap.appendChild(grid);
+    // projection vs deadline
+    const pbar=el('div','dcard'); pbar.style.marginBottom='14px';
+    if(proj){ let line='At your recent pace you finish around <strong>'+fmtDate(proj.date)+'</strong> (~'+proj.days+' days).';
+      if(data.meta.deadline){ const ok=proj.date<=data.meta.deadline; line+=' Deadline '+fmtDate(data.meta.deadline)+' — <strong style="color:'+(ok?'var(--success)':'var(--danger)')+'">'+(ok?'on track':'behind')+'</strong>.'; }
+      pbar.innerHTML=line;
+    } else if(cur>=tgt && tgt>0){ pbar.innerHTML='🎉 You’ve hit your word target.'; }
+    else { pbar.innerHTML='<span class="small">Write across a couple of days and a projected finish date will appear here.</span>'; }
+    wrap.appendChild(pbar);
+    // per-chapter bars
+    wrap.appendChild(el('div','small','By chapter'));
+    data.chapters.forEach(c=>{ const w=chapWords(c), tg=chapTarget(c); const pc=tg?Math.min(100,Math.round(w/tg*100)):0;
+      const row=el('div','barrow'); row.appendChild(el('div','lbl',esc(c.title)));
+      const bar=el('div','bar','<span style="width:'+(tg?pc:(tgt?Math.min(100,Math.round(w/tgt*100*3)):0))+'%"></span>'); row.appendChild(bar);
+      row.appendChild(el('div','wc', w.toLocaleString()+(tg?(' / '+tg.toLocaleString()):''))); wrap.appendChild(row);
+    });
+    // progress sparkline (last 21 recorded days)
+    const prog=data.progress||{}; const days=Object.keys(prog).sort().slice(-21);
+    if(days.length>=2){ const vals=days.map(d=>prog[d]); const max=Math.max(1,...vals);
+      wrap.appendChild(el('div','small','Total words over time')); const sp=el('div','spark');
+      vals.forEach(v=>{ const s=el('span'); s.style.height=Math.max(2,Math.round(v/max*36))+'px'; sp.appendChild(s); }); wrap.appendChild(sp);
+    }
+    return wrap;
+  }
+  function fmtDate(iso){ return iso?new Date(iso+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''; }
+
+  function renderCompile(){
+    const wrap=el('div'); wrap.style.maxWidth='820px'; wrap.style.margin='0 auto';
+    let md='# '+(data.meta.title||'Untitled')+'\n\n';
+    data.chapters.forEach(c=>{ md+='## '+c.title+'\n\n'; (c.sections||[]).forEach(s=>{ if(s.title) md+='### '+s.title+'\n\n'; if(s.body&&s.body.trim()) md+=s.body.trim()+'\n\n'; }); });
+    const info=el('div','small'); info.style.marginBottom='8px'; info.textContent='Full manuscript as Markdown ('+countWords(md).toLocaleString()+' words). Select all and copy, then paste into Word / Google Docs / Pandoc.';
+    wrap.appendChild(info);
+    const ta=el('textarea'); ta.style.minHeight='60vh'; ta.style.fontFamily='ui-monospace,Menlo,monospace'; ta.style.fontSize='13px'; ta.value=md; ta.readOnly=true; ta.onclick=()=>ta.select();
+    wrap.appendChild(ta);
+    const copy=el('button','primary','Copy to clipboard'); copy.style.marginTop='8px';
+    copy.onclick=()=>{ ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} if(window.navigator&&navigator.clipboard){ navigator.clipboard.writeText(md).catch(()=>{}); } copy.textContent=ok?'Copied ✓':'Select-all + Cmd/Ctrl+C'; setTimeout(()=>copy.textContent='Copy to clipboard',2000); };
+    wrap.appendChild(copy);
+    return wrap;
+  }
+
+  /* ---- section editor / drafting pane ---- */
+  function findSec(chId, secId){ const c=data.chapters.find(x=>x.id===chId); if(!c) return null; const s=(c.sections||[]).find(x=>x.id===secId); return s?{c,s}:null; }
+  function openEditor(chId, secId){
+    const f=findSec(chId,secId); if(!f) return; editing={chId,secId}; const s=f.s;
+    $('#e_title').value=s.title||''; $('#e_synopsis').value=s.synopsis||''; $('#e_body').value=s.body||'';
+    $('#e_target').value=s.target||''; $('#e_words').value=(s.wordsManual==null?'':s.wordsManual);
+    const stSel=$('#e_status'); stSel.innerHTML=''; STATUSES.forEach(st=>{ const o=el('option'); o.value=st.k; o.textContent=st.l; stSel.appendChild(o); }); stSel.value=s.status||'idea';
+    const chSel=$('#e_chapter'); chSel.innerHTML=''; data.chapters.forEach(c=>{ const o=el('option'); o.value=c.id; o.textContent=c.title; chSel.appendChild(o); }); chSel.value=chId;
+    $('#ed').classList.remove('focus'); $('#e_body').style.display=''; $('#e_preview').style.display='none'; $('#e_prevToggle').textContent='preview';
+    updateCount(); renderSnaps(f);
+    $('#overlay').classList.add('open'); setTimeout(()=>$('#e_body').focus(),0);
+  }
+  function updateCount(){ const w=countWords($('#e_body').value); const ov=$('#e_words').value; $('#e_count').textContent='· '+(ov!==''?(ov+' (override)'):(w+' words')); }
+  function renderSnaps(f){ const box=$('#e_snaps'); box.innerHTML=''; const s=f.s; if(!(s.snapshots&&s.snapshots.length)) return;
+    box.appendChild(el('div','small','Snapshots')); s.snapshots.slice().reverse().forEach(sn=>{ const row=el('div','snap'); row.appendChild(el('span',null, new Date(sn.at).toLocaleString()+' · '+sn.words+' w'));
+      const sp=el('span'); sp.style.flex='1'; row.appendChild(sp);
+      const rest=el('button','ghost','Restore'); rest.onclick=()=>{ uiConfirm('Restore this snapshot? Current draft will be replaced.', ()=>{ $('#e_body').value=sn.text; updateCount(); }); }; row.appendChild(rest);
+      box.appendChild(row); });
+  }
+  function commitEditor(){ if(!editing) return; const f=findSec(editing.chId,editing.secId); if(!f) return; const s=f.s;
+    s.title=$('#e_title').value.trim()||'Untitled'; s.synopsis=$('#e_synopsis').value; s.body=$('#e_body').value;
+    s.status=$('#e_status').value; s.target=parseInt($('#e_target').value,10)||0;
+    const ov=$('#e_words').value; s.wordsManual = (ov===''?null:(parseInt(ov,10)||0));
+    const newCh=$('#e_chapter').value;
+    if(newCh && newCh!==editing.chId){ const oc=data.chapters.find(c=>c.id===editing.chId); const nc=data.chapters.find(c=>c.id===newCh);
+      if(oc&&nc){ oc.sections=oc.sections.filter(x=>x.id!==s.id); nc.sections.push(s); editing.chId=newCh; } }
+    persist();
+  }
+  function closeEditor(){ commitEditor(); editing=null; $('#overlay').classList.remove('open'); render(); }
+
+  /* ---- custom confirm modal (sandbox-safe; window.confirm is blocked in SN iframe) ---- */
+  function uiConfirm(message,onYes){ const ov=el('div','overlay'); ov.style.display='flex'; ov.style.zIndex='100'; const box=el('div','ed'); box.style.maxWidth='360px'; box.appendChild(el('div',null,'<div style="padding:16px;">'+esc(message)+'</div>')); const foot=el('div','ed-foot'); foot.style.justifyContent='flex-end'; const cancel=el('button','ghost','Cancel'); const yes=el('button','primary','OK'); yes.style.background='var(--danger)'; yes.style.borderColor='var(--danger)'; cancel.onclick=()=>ov.remove(); yes.onclick=()=>{ ov.remove(); onYes(); }; foot.appendChild(cancel); foot.appendChild(yes); box.appendChild(foot); ov.appendChild(box); document.body.appendChild(ov); ov.addEventListener('mousedown',e=>{ if(e.target===ov) ov.remove(); }); }
+
+  /* ---- wiring ---- */
+  function wire(){
+    document.querySelectorAll('#viewSeg button').forEach(b=>{ b.onclick=()=>{ data.ui.view=b.dataset.view; saveOut(); render(); }; });
+    $('#undoBtn').onclick=undo;
+    $('#m_title').onchange=()=>{ data.meta.title=$('#m_title').value; persist(); render(); };
+    $('#m_target').onchange=()=>{ data.meta.target=parseInt($('#m_target').value,10)||0; persist(); render(); };
+    $('#m_deadline').onchange=()=>{ data.meta.deadline=$('#m_deadline').value||''; persist(); render(); };
+    $('#e_close').onclick=closeEditor; $('#e_save').onclick=closeEditor;
+    $('#overlay').addEventListener('mousedown',e=>{ if(e.target.id==='overlay') closeEditor(); });
+    $('#e_body').oninput=updateCount; $('#e_words').oninput=updateCount;
+    $('#e_focus').onclick=()=>{ $('#ed').classList.toggle('focus'); };
+    $('#e_prevToggle').onclick=()=>{ const pv=$('#e_preview'); if(pv.style.display==='none'){ pv.innerHTML=renderMarkdown($('#e_body').value); pv.style.display=''; $('#e_body').style.display='none'; $('#e_prevToggle').textContent='edit'; } else { pv.style.display='none'; $('#e_body').style.display=''; $('#e_prevToggle').textContent='preview'; } };
+    $('#e_snap').onclick=()=>{ if(!editing) return; const f=findSec(editing.chId,editing.secId); if(!f) return; const body=$('#e_body').value; f.s.snapshots=f.s.snapshots||[]; f.s.snapshots.push({ at:new Date().toISOString(), text:body, words:countWords(body) }); if(f.s.snapshots.length>20) f.s.snapshots.shift(); persist(); renderSnaps(f); };
+    $('#e_delete').onclick=()=>{ if(!editing) return; const eid=editing; uiConfirm('Delete this section?', ()=>{ const c=data.chapters.find(x=>x.id===eid.chId); if(c) c.sections=c.sections.filter(x=>x.id!==eid.secId); editing=null; $('#overlay').classList.remove('open'); persist(); render(); }); };
+    document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){ const tag=(document.activeElement&&document.activeElement.tagName)||''; if(tag==='TEXTAREA'||tag==='INPUT') return; e.preventDefault(); undo(); } if(e.key==='Escape'&&$('#overlay').classList.contains('open')) closeEditor(); });
+    window.addEventListener('beforeunload',()=>{ if(dirty) SNBridge.flushNow(); });
+  }
+  // rebind confirmDel to async-aware deletes (chapter delete uses inline confirm)
+  /* minimal markdown preview */
+  function renderMarkdown(src){
+    const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
+    let html='',list=false; const close=()=>{ if(list){html+='</ul>';list=false;} };
+    String(src||'').split('\n').forEach(line=>{ const l=line.replace(/\s+$/,''); if(!l.trim()){close();return;} let m;
+      if((m=l.match(/^(#{1,3})\s+(.*)$/))){ close(); const n=m[1].length; html+='<h'+n+'>'+inline(m[2])+'</h'+n+'>'; return; }
+      if((m=l.match(/^\s*[-*]\s+(.*)$/))){ if(!list){html+='<ul>';list=true;} html+='<li>'+inline(m[1])+'</li>'; return; }
+      close(); html+='<p>'+inline(l)+'</p>'; });
+    close(); return html||'<p class="small">(nothing to preview)</p>';
+  }
+
+  return { start(){ wire();
+    SNBridge.init({ onNote:(t)=>{ standalone=false; load(t); }, onStandalone:()=>{ standalone=true; load(''); } }); },
+    _test:{ countWords, secWords, chapWords, totalWords, chapTarget, pace, projectedFinish, addDays, _set:(d)=>{data=d;} } };
+})();
+document.addEventListener('DOMContentLoaded', App.start);
+</script>
+</body>
+</html>
