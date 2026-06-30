@@ -231,7 +231,9 @@ const App = (function () {
       else ch.removeAttribute(a.name); });
     walkClean(ch);
   }); }
-  function stripHtml(html){ const d=document.createElement('div'); d.innerHTML=String(html||''); return d.innerText||d.textContent||''; }
+  function stripHtml(html){ // detached innerText is unreliable, so add spaces at block boundaries then read textContent
+    const s=String(html||'').replace(/<(br|\/p|\/div|\/h[1-6]|\/li|\/blockquote|\/tr)[^>]*>/gi,' ');
+    const d=document.createElement('div'); d.innerHTML=s; const t=d.textContent||''; return t.replace(/ /g,' ').replace(/\s+/g,' ').trim(); }
   function looksHtml(s){ return /<[a-z][\s\S]*>/i.test(String(s||'')); }
   function mdToHtml(src){ return renderMarkdown(src); }
   function htmlToMarkdown(html){ const d=document.createElement('div'); d.innerHTML=sanitizeHtml(html); const out=[];
@@ -429,7 +431,7 @@ const App = (function () {
     updateCount(); renderSnaps(f);
     $('#overlay').classList.add('open'); setTimeout(()=>bodyEl().focus(),0);
   }
-  function editorWordCount(){ return countWords(bodyEl().innerText||bodyEl().textContent||''); }
+  function editorWordCount(){ return countWords(stripHtml(bodyEl().innerHTML||'')); }
   function updateCount(){ const ov=$('#e_words').value; $('#e_count').textContent='· '+(ov!==''?(ov+' (override)'):(editorWordCount()+' words')); }
   function renderSnaps(f){ const box=$('#e_snaps'); box.innerHTML=''; const s=f.s; if(!(s.snapshots&&s.snapshots.length)) return;
     box.appendChild(el('div','small','Snapshots')); s.snapshots.slice().reverse().forEach(sn=>{ const row=el('div','snap'); row.appendChild(el('span',null, new Date(sn.at).toLocaleString()+' · '+sn.words+' w'));
