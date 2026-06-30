@@ -3,9 +3,10 @@
   "name": "Manuscript",
   "content_type": "SN|Component",
   "area": "editor-editor",
-  "version": "1.0.0",
-  "description": "A book/manuscript outliner and drafting workspace for Standard Notes: chapter & section outline with status tracking, a status board, a progress dashboard with projected finish vs. deadline, a distraction-free Markdown drafting pane with focus mode and snapshots, and one-click compile/export to Markdown. All data is stored inside the note and protected by Standard Notes' end-to-end encryption.",
+  "version": "1.1.0",
+  "description": "A book/manuscript outliner and drafting workspace for Standard Notes: chapter & section outline with status tracking, a status board, a progress dashboard with projected finish vs. deadline, a rich-text drafting pane (bold/italic/underline, headings, lists, indent, font size) with focus mode and snapshots, and one-click compile/export (copy with formatting, or as Markdown). All data is stored inside the note and protected by Standard Notes' end-to-end encryption.",
   "url": "https://justice2425.github.io/sn-manuscript/index.html",
   "download_url": "https://justice2425.github.io/sn-manuscript/index.html",
   "latest_url": "https://justice2425.github.io/sn-manuscript/ext.json"
 }
+
